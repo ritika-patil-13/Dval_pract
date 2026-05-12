@@ -1,0 +1,76 @@
+import numpy as np
+import pandas as pd
+
+# Step 1: Import the Dataset
+df = pd.read_excel(r"C:\Users\shita\OneDrive\Desktop\DVAL\Pratical 1\housing_dataset_100samples.xlsx")
+
+# Step 2: Explore the Dataset
+print("Dataset Structure:")
+print(df.info())  # Structure and data types
+
+print("\nFirst Few Rows of the Dataset:")
+print(df.head())  # Preview the data
+
+# Step 3: Convert Relevant Columns to NumPy Arrays
+price_array     = df['Sale Price INR'].to_numpy()
+area_array      = df['House Size sqft'].to_numpy()
+bedrooms_array  = df['Bedrooms'].to_numpy()
+bathrooms_array = df['Bathrooms'].to_numpy()
+
+# Step 4: Calculate Statistical Measures Using NumPy
+print("\nStatistical Measures for 'Sale Price INR':")
+print(f"Mean:               ₹{np.mean(price_array):,.2f}")
+print(f"Median:             ₹{np.median(price_array):,.2f}")
+print(f"Standard Deviation: ₹{np.std(price_array):,.2f}")
+print(f"Range:              ₹{np.ptp(price_array):,.2f}")   # max - min
+
+# Step 5: Data Cleaning 
+# Check for missing values 
+print("\nMissing Values in Each Column:") 
+print(df.isnull().sum())
+
+# Checking for outliers using the Interquartile Range (IQR) method for 'Sale Price INR'
+Q1 = np.percentile(price_array, 25)
+Q3 = np.percentile(price_array, 75)
+IQR = Q3 - Q1
+
+lower_bound = Q1 - 1.5 * IQR
+upper_bound = Q3 + 1.5 * IQR
+
+outliers = df[(df['Sale Price INR'] < lower_bound) | (df['Sale Price INR'] > upper_bound)]
+
+print(f"Q1:          ₹{Q1:,.2f}")
+print(f"Q3:          ₹{Q3:,.2f}")
+print(f"IQR:         ₹{IQR:,.2f}")
+print(f"Lower Bound: ₹{lower_bound:,.2f}")
+print(f"Upper Bound: ₹{upper_bound:,.2f}")
+print(f"\nNumber of Outliers in 'Sale Price INR': {len(outliers)}")
+
+if len(outliers) > 0:
+    print("\nOutlier Rows:")
+    print(outliers[['House ID', 'Location', 'House Size sqft', 'Sale Price INR']])
+
+# Step 6: Filtering - Houses with 3 or More Bedrooms
+houses_3plus_beds = df[df['Bedrooms'] >= 3]
+print(f"\nHouses with 3 or More Bedrooms: {len(houses_3plus_beds)} rows")
+print(houses_3plus_beds)
+# Step 6b: Filtering - Houses within Price Range (3M - 5M)
+price_range_houses = df[(df['Sale Price INR'] >= 3000000) & (df['Sale Price INR'] <= 5000000)]
+print(f"\nHouses with Price Between 3M and 5M: {len(price_range_houses)} rows")
+print(price_range_houses)
+
+# Step 7: Descriptive Statistics
+print("\nDescriptive Statistics for 'Sale Price INR':")
+print(df['Sale Price INR'].describe())
+
+print("\nFrequency Table for 'Property Type':")
+print(df['Property Type'].value_counts())
+
+avg_price_location = df.groupby('Location')['Sale Price INR'].mean().sort_values(ascending=False)
+print("\nAverage Price by Location:")
+print(avg_price_location)
+
+# Average Sale Price by Property Type (equivalent of furnishingstatus)
+avg_price_furnishing = df.groupby('Property Type')['Sale Price INR'].mean().sort_values(ascending=False)
+print("\nAverage Price by Property Type:")
+print(avg_price_furnishing)

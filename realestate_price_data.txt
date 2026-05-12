@@ -1,0 +1,74 @@
+# STEP 1: Import necessary libraries
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# STEP 2: Read the dataset
+df = pd.read_csv(r"C:\Users\shita\OneDrive\Desktop\DVAL\Pratical 4\RealEstate_Prices.csv")
+print("Original DataFrame Shape:", df.shape)
+df.head()
+
+# Show missing values
+print(df.isnull().sum())
+
+# Example: Fill missing numerical values with median
+num_cols = df.select_dtypes(include=['float64', 'int64']).columns
+df[num_cols] = df[num_cols].fillna(df[num_cols].median())
+
+# Fill missing categorical values with mode
+cat_cols = df.select_dtypes(include=['object']).columns
+for col in cat_cols:
+    df[col] = df[col].fillna(df[col].mode()[0])
+
+print("Missing values after handling:")
+print(df.isnull().sum())
+
+# Filter example: properties in 'Downtown' after 2015
+filtered_df = df[(df['Neighborhood'] == 'Downtown') & (df['Year_Built'] > 2015)]
+filtered_df.head()
+
+# Label encoding example
+from sklearn.preprocessing import LabelEncoder
+
+label_enc = LabelEncoder()
+df['Property_Type_Encoded'] = label_enc.fit_transform(df['Property_Type'])
+
+# One-hot encoding example
+df = pd.get_dummies(df, columns=['Neighborhood'], drop_first=True)
+df.head()
+
+# Average price by neighborhood (after one-hot encoding)
+# Melt the dummy columns back into a single neighborhood column
+neighborhood_cols = [col for col in df.columns if col.startswith('Neighborhood_')]
+
+# Reconstruct neighborhood column
+df['Neighborhood'] = df[neighborhood_cols].idxmax(axis=1).str.replace('Neighborhood_', '')
+
+# The dropped first category was 'Downtown' (drop_first=True), so fill remaining
+df['Neighborhood'] = df['Neighborhood'].where(df[neighborhood_cols].sum(axis=1) > 0, 'Downtown')
+
+# Average price by neighborhood
+avg_price_by_neighborhood = df.groupby('Neighborhood')['Sale_Price'].mean().reset_index()
+print(avg_price_by_neighborhood)
+
+# Plot it
+plt.figure(figsize=(10,6))
+sns.barplot(data=avg_price_by_neighborhood, x='Neighborhood', y='Sale_Price')
+plt.xticks(rotation=45)
+plt.title('Average Sale Price by Neighborhood')
+plt.tight_layout()
+plt.show()
+
+# Boxplot to detect outliers
+sns.boxplot(x=df['Sale_Price'])
+
+# Remove outliers using IQR
+Q1 = df['Sale_Price'].quantile(0.25)
+Q3 = df['Sale_Price'].quantile(0.75)
+IQR = Q3 - Q1
+
+df = df[~((df['Sale_Price'] < (Q1 - 1.5 * IQR)) | 
+          (df['Sale_Price'] > (Q3 + 1.5 * IQR)))]
+
+print("DataFrame shape after removing outliers:", df.shape)

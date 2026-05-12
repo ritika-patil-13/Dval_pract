@@ -1,0 +1,80 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load dataset
+df = pd.read_csv(r"C:\Users\shita\OneDrive\Desktop\DVAL\Pratical 7\Stock_Prices.csv")
+
+# Display top rows
+df.head()
+
+
+df['Date'] = pd.to_datetime(df['Date'])
+df.set_index('Date', inplace=True)
+df.head()
+
+
+plt.figure(figsize=(12, 6))
+plt.plot(df['Close'], label='Closing Price')
+plt.title('Stock Price Over Time')
+plt.xlabel('Date')
+plt.ylabel('Price')
+plt.grid(True)
+plt.legend()
+plt.show()
+
+
+df['MA_7'] = df['Close'].rolling(window=7).mean()
+df['MA_30'] = df['Close'].rolling(window=30).mean()
+
+plt.figure(figsize=(12, 6))
+plt.plot(df['Close'], label='Close', alpha=0.5)
+plt.plot(df['MA_7'], label='7-Day MA', linestyle='--')
+plt.plot(df['MA_30'], label='30-Day MA', linestyle='--')
+plt.title('Moving Averages')
+plt.xlabel('Date')
+plt.ylabel('Price')
+plt.legend()df['Month'] = df.index.month
+monthly_avg = df.groupby('Month')['Close'].mean()
+
+plt.figure(figsize=(10, 5))
+sns.barplot(x=monthly_avg.index, y=monthly_avg.values, palette='viridis')
+plt.title('Average Monthly Closing Price')
+plt.xlabel('Month')
+plt.ylabel('Avg Price')
+plt.grid(True)
+plt.show()
+
+plt.figure(figsize=(8, 5))
+sns.scatterplot(x='Volume', y='Close', data=df, alpha=0.6)
+plt.title('Price vs Volume')
+plt.grid(True)
+plt.show()
+
+# Correlation coefficient
+correlation = df['Close'].corr(df['Volume'])
+print("Correlation between Closing Price and Volume:", correlation)
+
+
+!pip install scipy==1.11.4
+!pip install statsmodels==0.14.1
+!pip install pmdarima
+
+import pmdarima as pm
+import matplotlib.pyplot as plt
+import pandas as pd
+
+model = pm.auto_arima(df['Closing_Price'], seasonal=False, trace=True)
+forecast = model.predict(n_periods=30)
+
+# Plot forecast
+plt.figure(figsize=(12, 6))
+plt.plot(df['Closing_Price'], label='Historical')
+plt.plot(pd.date_range(df.index[-1], periods=30, freq='D'), forecast, label='Forecast', color='red')
+plt.title('Forecasting Stock Prices')
+plt.xlabel('Date')
+plt.ylabel('Price')
+plt.legend()
+plt.grid(True)
+plt.show()
+

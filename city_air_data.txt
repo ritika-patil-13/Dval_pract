@@ -1,0 +1,98 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Read the dataset
+df = pd.read_csv(r"C:\Users\shita\OneDrive\Desktop\DVAL\Pratical 5\City_Air_Quality.csv")
+
+# Convert 'Date' column to datetime format
+df['Date'] = pd.to_datetime(df['Date'])
+
+# Display first few rows
+df.head()
+
+# Dataset info
+df.info()
+
+# Check for missing values
+df.isnull().sum()
+
+# Statistical summary
+df.describe()
+
+plt.figure(figsize=(10, 5))
+plt.plot(df['Date'], df['AQI'], color='green', marker='o')
+plt.title("AQI Trend Over Time")
+plt.xlabel("Date")
+plt.ylabel("Air Quality Index (AQI)")
+plt.grid(True)
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+
+print(df.columns.tolist())
+pollutants = ['PM2.5 (µg/m³)', 'PM10 (µg/m³)', 'CO (mg/m³)']
+
+for pollutant in pollutants:
+    plt.figure(figsize=(10, 4))
+    plt.plot(df['Date'], df[pollutant], marker='o')
+    plt.title(f"{pollutant} Trend Over Time")
+    plt.xlabel("Date")
+    plt.ylabel(pollutant)
+    plt.grid(True)
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.show()
+
+plt.figure(figsize=(12, 5))
+
+plt.bar(df['Date'].dt.strftime('%Y-%m-%d'),
+        df['AQI'],
+        color='orange')
+
+plt.title("AQI per Day (Bar Plot)")
+plt.xlabel("Date")
+plt.ylabel("AQI")
+
+plt.xticks(rotation=90)
+
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(6, 5))
+
+plt.boxplot(df['AQI'])
+
+plt.title("Distribution of AQI (Box Plot)")
+plt.ylabel("AQI")
+
+plt.grid(True)
+
+plt.show()
+
+for pollutant in pollutants:
+    plt.figure(figsize=(6, 5))
+    plt.scatter(df[pollutant], df['AQI'])
+    plt.title(f"AQI vs {pollutant}")
+    plt.xlabel(pollutant)
+    plt.ylabel("AQI")
+    plt.grid(True)
+    plt.tight_layout()
+    plt.show()
+
+plt.figure(figsize=(10, 6))
+plt.scatter(
+    df['PM2.5 (µg/m³)'],
+    df['PM10 (µg/m³)'],
+    s=df['AQI'],
+    c=df['AQI'],
+    cmap='coolwarm',
+    alpha=0.7
+)
+
+plt.colorbar(label='AQI Level')
+plt.title("Bubble Chart: PM2.5 vs PM10 (Bubble Size = AQI)")
+plt.xlabel("PM2.5 (µg/m³)")
+plt.ylabel("PM10 (µg/m³)")
+plt.grid(True)
+plt.show()
+

@@ -1,0 +1,70 @@
+# Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+# Read the dataset from local path
+df = pd.read_csv ( r"C:\Users\shita\OneDrive\Desktop\DVAL\Pratical 6\Retail_Sales_Data.csv")
+# Show first few rows
+df. head ()
+
+# Basic info
+df.info()
+
+# Summary statistics
+df.describe()
+
+# Check for missing values
+df.isnull().sum()
+
+sales_by_region = df.groupby("Region")["Sales_Amount"].sum().reset_index()
+sales_by_region
+
+plt.figure(figsize=(8, 5))
+plt.bar(sales_by_region['Region'], sales_by_region['Sales_Amount'], color='skyblue')
+plt.title("Total Sales Amount by Region")
+plt.xlabel("Region")
+plt.ylabel("Sales Amount")
+plt.grid(True)
+plt.show()
+
+# Group sales by region → returns a Series (index = Region)
+sales_by_region = df.groupby('Region')['Sales_Amount'].sum()
+# Plot pie chart — use .values and .index directly
+plt.figure(figsize=(6, 6))
+plt.pie(
+sales_by_region.values,  # ✅ the sales numbers
+labels=sales_by_region.index,  # ✅ the region names
+autopct='%1.1f%%',
+startangle=140
+)
+plt.title("Sales Distribution by Region")
+plt.axis('equal')
+plt.show()
+
+
+# Series → sort directly (no `by=` needed)
+top_region = sales_by_region.sort_values(ascending=False)
+top_region
+
+sales_by_region_cat = (
+df.groupby(['Region', 'Product_Category'])['Sales_Amount']
+.sum()
+.unstack(fill_value=0) # fills missing combos with 0
+)
+sales_by_region_cat
+
+
+# Stacked bar chart — Sales by Region and Product Category
+sales_by_region_cat.plot(
+kind="bar",
+stacked=True,
+figsize=(10, 6)
+)
+plt.title("Sales by Region and Product Category (Stacked Bar)")
+plt.xlabel("Region")
+plt.ylabel("Sales Amount")
+plt.legend(title="Product Category", bbox_to_anchor=(1.05, 1), loc="upper left")
+plt.xticks(rotation=0)
+plt.grid(True, axis="y")
+plt.tight_layout()
+plt.show()
+
